@@ -1,0 +1,13 @@
+{
+  "name": "youtube-alchemist",
+  "version": "1.0.0",
+  "description": "YouTube Popular Content Searcher",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {}
+}

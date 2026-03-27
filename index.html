@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유튜브 인기 컨텐츠 검색기 | YouTube Alchemist</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff3d71">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d12;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --glass-bg: rgba(20, 20, 25, 0.7);
+            --accent-primary: #ff3d71;
+            --accent-secondary: #ff8e53;
+            --text-main: #f0f0f5;
+            --text-dim: #94a3b8;
+            --border-glow: rgba(255, 61, 113, 0.3);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 61, 113, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 142, 83, 0.05) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        .description {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Search Section */
+        .search-box {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            display: flex;
+            gap: 1rem;
+            background: var(--glass-bg);
+            padding: 0.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow);
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1rem 1.5rem;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        button.search-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--border-glow);
+        }
+
+        button.search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--border-glow);
+            filter: brightness(1.1);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .video-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .channel-name {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ratio-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .ratio-high { background: rgba(255, 61, 113, 0.2); color: #ff3d71; border: 1px solid var(--accent-primary); }
+        .ratio-med { background: rgba(255, 142, 83, 0.2); color: #ff8e53; }
+        .ratio-low { background: rgba(148, 163, 184, 0.1); color: var(--text-dim); }
+
+        /* Modal / Analysis Panel */
+        #analysis-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .analysis-container {
+            background: var(--bg-color);
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            padding: 3rem;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        #analysis-content {
+            line-height: 1.6;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 1rem;
+            border: 1px solid var(--accent-primary);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>YouTube Alchemist</h1>
+        <p class="description">키워드 분석으로 당신의 다음 '떡상' 컨텐츠 아이디어를 연금하세요.</p>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="keyword" placeholder="궁금한 키워드를 입력하세요 (예: 코딩, 다이어트, 캠핑)">
+        <button class="search-btn" onclick="searchVideos()">분석 시작</button>
+    </div>
+
+    <div id="status" style="text-align: center; margin-bottom: 2rem; color: var(--accent-secondary);"></div>
+
+    <div class="results-grid" id="results">
+        <!-- 결과가 여기에 동적으로 생성됩니다 -->
+    </div>
+</div>
+
+<div id="analysis-overlay">
+    <div class="analysis-container">
+        <button class="close-btn" onclick="closeAnalysis()">✕</button>
+        <div id="analysis-content">
+            <!-- AI 분석 결과가 여기에 표시됩니다 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const YT_API_KEY = 'AIzaSyBVvtQtPeOTNpU-cotstC1R1K8mUDQTKAM';
+    const GEMINI_API_KEY = 'AIzaSyDbIj2wjvGNm8VP-fMA1nXXva0IprNSbpw';
+
+    async function searchVideos() {
+        const keyword = document.getElementById('keyword').value;
+        if (!keyword) return alert('키워드를 입력해주세요!');
+
+        const resultsContainer = document.getElementById('results');
+        const status = document.getElementById('status');
+        resultsContainer.innerHTML = '';
+        status.innerHTML = '<span class="loading-spinner"></span> 최신 데이터를 분석 중입니다 (Shorts 제외)...';
+
+        try {
+            // 1. YouTube Search
+            const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(keyword)}&type=video&maxResults=25&order=relevance&key=${YT_API_KEY}`;
+            const searchRes = await fetch(searchUrl);
+            const searchData = await searchRes.json();
+
+            if (!searchData.items || searchData.items.length === 0) {
+                status.innerText = '검색 결과가 없습니다.';
+                return;
+            }
+
+            const videoIds = searchData.items.map(item => item.id.videoId).join(',');
+            
+            // 2. Video Stats & ContentDetails (for duration)
+            const videoUrl = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${videoIds}&key=${YT_API_KEY}`;
+            const videoRes = await fetch(videoUrl);
+            const videoData = await videoRes.json();
+
+            // 3. Channel Stats (Get subscriber counts and total view counts)
+            const channelIds = [...new Set(videoData.items.map(v => v.snippet.channelId))].join(',');
+            const channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${channelIds}&key=${YT_API_KEY}`;
+            const channelRes = await fetch(channelUrl);
+            const channelData = await channelRes.json();
+
+            const channelStatsMap = {};
+            channelData.items.forEach(c => {
+                channelStatsMap[c.id] = {
+                    subCount: parseInt(c.statistics.subscriberCount) || 0,
+                    totalViewCount: parseInt(c.statistics.viewCount) || 0
+                };
+            });
+
+            status.innerHTML = '';
+            
+            const processedVideos = [];
+            videoData.items.forEach(video => {
+                const duration = video.contentDetails.duration;
+                const seconds = parseISO8601Duration(duration);
+
+                // Filter out Shorts (<= 60 seconds)
+                if (seconds <= 60) return;
+
+                const chanStats = channelStatsMap[video.snippet.channelId] || { subCount: 0, totalViewCount: 0 };
+                const videoViewCount = parseInt(video.statistics.viewCount);
+                const ratio = chanStats.subCount > 0 ? ((videoViewCount / chanStats.subCount) * 100).toFixed(1) : '∞';
+                
+                processedVideos.push({
+                    video,
+                    videoViewCount,
+                    subCount: chanStats.subCount,
+                    totalViewCount: chanStats.totalViewCount,
+                    ratio
+                });
+            });
+
+            // "구독자수가 많거나 조회수가 높은 채널 순서" -> 채널 영향력(구독자) 우선 정렬
+            processedVideos.sort((a, b) => b.subCount - a.subCount || b.totalViewCount - a.totalViewCount || b.videoViewCount - a.videoViewCount);
+
+            processedVideos.forEach((item, index) => {
+                renderVideoCard(item.video, item.ratio, item.subCount, index + 1, item.totalViewCount);
+            });
+
+            if (filteredCount > 0) {
+                console.log(`${filteredCount}개의 쇼츠 영상이 제외되었습니다.`);
+            }
+
+        } catch (error) {
+            console.error(error);
+            status.innerText = '데이터를 가져오는 중 오류가 발생했습니다.';
+        }
+    }
+
+    // ISO 8601 duration to seconds
+    function parseISO8601Duration(duration) {
+        const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        const hours = parseInt(match[1]) || 0;
+        const minutes = parseInt(match[2]) || 0;
+        const seconds = parseInt(match[3]) || 0;
+        return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    function renderVideoCard(video, ratio, subCount, rank, channelTotalView) {
+        const container = document.getElementById('results');
+        
+        let ratioClass = 'ratio-low';
+        let ratioText = 'Normal';
+        if (ratio !== '∞' && ratio >= 200) {
+            ratioClass = 'ratio-high';
+            ratioText = 'EXPLOSIVE! 🚀';
+        } else if (ratio !== '∞' && ratio >= 50) {
+            ratioClass = 'ratio-med';
+            ratioText = 'High efficiency';
+        }
+
+        const card = document.createElement('div');
+        card.className = 'video-card';
+        card.onclick = () => openAnalysis(video.id, video.snippet.title);
+        
+        card.innerHTML = `
+            <div class="rank-badge">${rank}</div>
+            ${(ratio !== '∞' && ratio >= 200) ? '<span class="badge-new">떡상 후보</span>' : ''}
+            <img class="thumbnail" src="${video.snippet.thumbnails.high.url}" alt="thumbnail">
+            <div class="card-content">
+                <div class="video-title">${video.snippet.title}</div>
+                <div class="channel-info">
+                    <span class="channel-name" style="font-weight:700; color:var(--text-main);">${video.snippet.channelTitle}</span>
+                </div>
+                <div class="stats">
+                    <div style="display:flex; flex-direction:column; gap:5px; flex:1;">
+                        <span title="채널 총 구독자">👥 구독자 ${formatNumber(subCount)}명</span>
+                        <span title="채널 총 조회수" style="font-size:0.75rem; color:var(--accent-secondary);">📈 채널 총 조회 ${formatNumber(channelTotalView)}회</span>
+                        <span title="이 영상의 조회수" style="margin-top:5px; font-weight:600; color:white;">🎬 영상 조회 ${formatNumber(parseInt(video.statistics.viewCount))}회</span>
+                    </div>
+                    <span class="ratio-badge ${ratioClass}">${ratioText} (${ratio}%)</span>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
+    function formatNumber(num) {
+        if (num >= 10000) return (num / 10000).toFixed(1) + '만';
+        if (num >= 1000) return (num / 1000).toFixed(1) + '천';
+        return num;
+    }
+
+    async function openAnalysis(videoId, title) {
+        const overlay = document.getElementById('analysis-overlay');
+        const content = document.getElementById('analysis-content');
+        overlay.style.display = 'flex';
+        content.innerHTML = `
+            <h2 style="margin-bottom:1.5rem; color:var(--accent-primary);">AI 컨텐츠 분석: ${title}</h2>
+            <div style="text-align:center; padding: 2rem;">
+                <span class="loading-spinner"></span>
+                <p>Gemini AI가 시청자 반응을 수집하고 전략을 세우는 중...</p>
+            </div>
+        `;
+
+        try {
+            // 1. Get Comments
+            const commentUrl = `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${videoId}&maxResults=20&key=${YT_API_KEY}`;
+            const commentRes = await fetch(commentUrl);
+            const commentData = await commentRes.json();
+            
+            const commentsText = commentData.items ? 
+                commentData.items.map(i => i.snippet.topLevelComment.snippet.textOriginal).join('\n') : 
+                "댓글 없음";
+
+            // 2. Gemini AI Analysis
+            const prompt = `
+            당신은 유튜브 트렌드 분석가입니다. 다음 동영상의 제목과 댓글들을 바탕으로 3가지를 분석해주세요.
+            
+            동영상 제목: ${title}
+            댓글 데이터:
+            ${commentsText}
+
+            결과 형식:
+            1. 핵심 시청 포인트 (왜 인기가 있는가?)
+            2. 시청자들이 더 궁금해하거나 아쉬워하는 점
+            3. 이 영상보다 더 나은 '떡상' 컨텐츠를 위한 구체적인 주제 추천 3가지
+            
+            모두 한국어로 답변하며, 각 항목은 마크다운 형식으로 깔끔하게 작성해주세요. 현대적이고 통찰력 있는 어조를 사용하세요.
+            `;
+
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+            const geminiRes = await fetch(geminiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+            const geminiData = await geminiRes.json();
+            const responseText = geminiData.candidates[0].content.parts[0].text;
+
+            content.innerHTML = `
+                <h2 style="margin-bottom:2rem; color:var(--accent-primary); border-bottom: 2px solid var(--card-bg); padding-bottom:1rem;">
+                    ✨ AI 전략 보고서
+                </h2>
+                <div style="font-size: 1.1rem; white-space: pre-wrap;">${parseMarkdown(responseText)}</div>
+                <button onclick="closeAnalysis()" style="margin-top:2rem; padding:1rem 2rem; border-radius:15px; border:none; background:var(--card-bg); color:white; cursor:pointer; width:100%;">확인 완료</button>
+            `;
+
+        } catch (error) {
+            console.error(error);
+            content.innerHTML = `<p style="color:var(--accent-primary);">분석 중 오류가 발생했습니다. (API 할당량 초과 또는 네트워크 오류)</p>`;
+        }
+    }
+
+    function closeAnalysis() {
+        document.getElementById('analysis-overlay').style.display = 'none';
+    }
+
+    // Simple markdown-ish to HTML converter for Gemini response
+    function parseMarkdown(text) {
+        return text
+            .replace(/### (.*)/g, '<h3 style="margin:1.5rem 0 1rem; color:var(--accent-secondary);">$1</h3>')
+            .replace(/## (.*)/g, '<h3 style="margin:1.5rem 0 1rem; color:var(--accent-secondary);">$1</h3>')
+            .replace(/\*\*(.*)\*\*/g, '<strong style="color:white;">$1</strong>')
+            .replace(/- (.*)/g, '<li style="margin-left:1.5rem; margin-bottom:0.5rem;">$1</li>');
+    }
+    // Service Worker Registration for PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('SW Registered'))
+                .catch(err => console.log('SW Registration Failed', err));
+        });
+    }
+
+</script>
+
+</body>
+</html>
